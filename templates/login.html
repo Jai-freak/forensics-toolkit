@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — ForensicsKit</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+
+      <div class="auth-logo">
+        <div style="font-size:3rem;">🛡️</div>
+        <h1>ForensicsKit</h1>
+        <p>Digital Forensics Mini Toolkit</p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('login') }}">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username"
+                 placeholder="Enter your username" required autofocus />
+        </div>
+
+        <div class="form-group">
+          <label for="password">
+            Password
+            <button type="button" class="toggle-password"
+                    data-target="password"
+                    style="background:none;border:none;cursor:pointer;float:right;color:var(--text-muted);">👁️</button>
+          </label>
+          <input type="password" id="password" name="password"
+                 placeholder="Enter your password" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full" style="justify-content:center; margin-top:0.5rem;">
+          🔓 Sign In
+        </button>
+      </form>
+
+      <div class="divider">or</div>
+
+      <p style="text-align:center; font-size:0.875rem; color:var(--text-muted);">
+        Don't have an account?
+        <a href="{{ url_for('register') }}">Create one →</a>
+      </p>
+
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

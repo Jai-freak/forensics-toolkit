@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — ForensicsKit{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- Header -->
+  <div class="page-header">
+    <h1 class="page-title">📊 Dashboard</h1>
+    <p class="page-subtitle">Welcome back, <strong style="color:var(--accent)">{{ session.username }}</strong> — your forensic workspace</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-number">{{ total }}</div>
+      <div class="stat-label">Total Analyses</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">6</div>
+      <div class="stat-label">Available Tools</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color:var(--success);">
+        {% if recent %}{{ recent[0].tool_used[:8] }}…{% else %}—{% endif %}
+      </div>
+      <div class="stat-label">Last Tool Used</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ tool_counts | length }}</div>
+      <div class="stat-label">Unique Tools Used</div>
+    </div>
+  </div>
+
+  <!-- Tools Grid -->
+  <div class="card">
+    <div class="card-title">🔧 Forensic Tools</div>
+    <div class="tools-grid">
+      <a href="{{ url_for('hash_tool') }}" class="tool-card">
+        <div class="tool-icon">🔐</div>
+        <div class="tool-name">Hash Generator</div>
+        <div class="tool-desc">MD5 · SHA-1 · SHA-256 · SHA-512</div>
+      </a>
+      <a href="{{ url_for('metadata_tool') }}" class="tool-card">
+        <div class="tool-icon">🖼️</div>
+        <div class="tool-name">Image Metadata</div>
+        <div class="tool-desc">EXIF · GPS · Camera Details</div>
+      </a>
+      <a href="{{ url_for('hash_tool') }}" class="tool-card">
+        <div class="tool-icon">📂</div>
+        <div class="tool-name">File Integrity</div>
+        <div class="tool-desc">Compare hash · Detect tampering</div>
+      </a>
+      <a href="{{ url_for('password_tool') }}" class="tool-card">
+        <div class="tool-icon">🔑</div>
+        <div class="tool-name">Password Analyzer</div>
+        <div class="tool-desc">Strength · Entropy · Feedback</div>
+      </a>
+      <a href="{{ url_for('log_tool') }}" class="tool-card">
+        <div class="tool-icon">📜</div>
+        <div class="tool-name">Log Analyzer</div>
+        <div class="tool-desc">Failed logins · Suspicious IPs</div>
+      </a>
+      <a href="{{ url_for('stego_tool') }}" class="tool-card">
+        <div class="tool-icon">🔍</div>
+        <div class="tool-name">Stego Detector</div>
+        <div class="tool-desc">LSB Analysis · Hidden Data</div>
+      </a>
+      <a href="{{ url_for('url_tool') }}" class="tool-card">
+        <div class="tool-icon">🌐</div>
+        <div class="tool-name">URL Scanner</div>
+        <div class="tool-desc">Phishing · Risk Scoring</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="card">
+    <div class="card-title">🕒 Recent Activity</div>
+    {% if recent %}
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Tool Used</th>
+              <th>File / Input</th>
+              <th>Summary</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in recent %}
+            <tr>
+              <td style="color:var(--text-muted)">{{ loop.index }}</td>
+              <td><span class="badge badge-info">{{ row.tool_used }}</span></td>
+              <td style="color:var(--text-muted); font-size:0.8rem;">{{ row.filename or '—' }}</td>
+              <td style="font-size:0.8rem; max-width:250px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                {{ row.result_summary or '—' }}
+              </td>
+              <td style="color:var(--text-muted); font-size:0.8rem; white-space:nowrap;">
+                {{ row.timestamp }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div style="text-align:center; padding:2rem; color:var(--text-muted);">
+        <div style="font-size:2rem; margin-bottom:0.5rem;">🔬</div>
+        No analyses yet. Pick a tool above to get started!
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Tool Usage Breakdown -->
+  {% if tool_counts %}
+  <div class="card">
+    <div class="card-title">📈 Tool Usage</div>
+    <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+      {% for row in tool_counts %}
+      <div style="background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:0.5rem 1rem; font-size:0.875rem;">
+        <strong style="color:var(--accent)">{{ row.cnt }}</strong>
+        <span style="color:var(--text-muted); margin-left:0.4rem;">{{ row.tool_used }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Hash Generator — ForensicsKit{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <div class="page-header">
+    <h1 class="page-title">🔐 Hash Generator & File Integrity Checker</h1>
+    <p class="page-subtitle">Generate cryptographic hashes for text or files, or compare against a known hash</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚙️ Input</div>
+
+    <form method="POST" enctype="multipart/form-data">
+
+      <!-- Tab buttons -->
+      <div style="display:flex; gap:0.5rem; margin-bottom:1.5rem;">
+        <button type="button" onclick="switchTab('text')"
+                id="tab-text"
+                style="padding:0.4rem 1rem; border-radius:6px; background:var(--accent); color:#0d1117; border:none; cursor:pointer; font-weight:600; font-size:0.85rem;">
+          📝 Text Input
+        </button>
+        <button type="button" onclick="switchTab('file')"
+                id="tab-file"
+                style="padding:0.4rem 1rem; border-radius:6px; background:var(--surface2); color:var(--text); border:1px solid var(--border); cursor:pointer; font-size:0.85rem;">
+          📁 File Upload
+        </button>
+      </div>
+
+      <!-- Text input panel -->
+      <div id="panel-text">
+        <div class="form-group">
+          <label for="text_input">Enter Text</label>
+          <textarea id="text_input" name="text_input"
+                    placeholder="Type or paste text here to hash it…" rows="5"></textarea>
+        </div>
+      </div>
+
+      <!-- File input panel -->
+      <div id="panel-file" style="display:none;">
+        <div class="form-group">
+          <label>Upload File (max 16 MB)</label>
+          <div class="file-upload">
+            <input type="file" name="file" id="file-input" />
+            <label for="file-input" class="file-upload-label">
+              <div class="file-upload-icon">📁</div>
+              <span>Click to browse or drag & drop file here</span>
+              <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.5rem;">Any file type supported</div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <hr class="separator" />
+
+      <!-- Optional: compare hash -->
+      <div class="form-group">
+        <label for="known_hash">🔍 Compare with Known Hash <span style="color:var(--text-muted); font-size:0.8rem;">(optional — paste expected hash to verify integrity)</span></label>
+        <input type="text" id="known_hash" name="known_hash"
+               placeholder="Paste MD5 / SHA-1 / SHA-256 / SHA-512 hash here…"
+               style="font-family: monospace;" />
+      </div>
+
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+        <button type="submit" name="action" value="generate" class="btn btn-primary">
+          ⚡ Generate Hashes
+        </button>
+        <button type="submit" name="action" value="compare" class="btn btn-secondary">
+          🔍 Compare Hash
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Results -->
+  {% if result %}
+  <div class="result-box">
+    <div class="result-title">📋 Hash Results
+      {% if source %}
+        <span style="font-size:0.8rem; color:var(--text-muted); font-weight:400;">— {{ source }}</span>
+      {% endif %}
+    </div>
+
+    {% if compare_result %}
+      <div class="alert {% if compare_result.match %}alert-success{% else %}alert-danger{% endif %}" style="margin-bottom:1rem;">
+        {% if compare_result.match %}
+          ✅ <strong>MATCH!</strong> The file is intact. Matched via {{ compare_result.matched_algorithm }}.
+        {% else %}
+          ❌ <strong>NO MATCH.</strong> The file may have been tampered with or hash is incorrect.
+        {% endif %}
+      </div>
+      <div style="background:var(--surface2); border-radius:8px; padding:0.75rem 1rem; margin-bottom:1rem; font-family:monospace; font-size:0.8rem; color:var(--text-muted);">
+        Provided hash: <span style="color:var(--warning);">{{ compare_result.provided_hash }}</span>
+      </div>
+    {% endif %}
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:100px;">Algorithm</th>
+            <th>Hash Value</th>
+            <th style="width:80px;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for algo, value in result.items() %}
+          <tr>
+            <td><span class="badge badge-info">{{ algo }}</span></td>
+            <td><code style="font-size:0.8rem;">{{ value }}</code></td>
+            <td>
+              <button class="copy-btn btn btn-secondary"
+                      data-copy="{{ value }}"
+                      style="font-size:0.75rem; padding:0.25rem 0.6rem;">
+                📋 Copy
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+function switchTab(tab) {
+  const textPanel = document.getElementById('panel-text');
+  const filePanel = document.getElementById('panel-file');
+  const textBtn   = document.getElementById('tab-text');
+  const fileBtn   = document.getElementById('tab-file');
+
+  if (tab === 'text') {
+    textPanel.style.display = 'block';
+    filePanel.style.display = 'none';
+    textBtn.style.background = 'var(--accent)';
+    textBtn.style.color = '#0d1117';
+    textBtn.style.border = 'none';
+    fileBtn.style.background = 'var(--surface2)';
+    fileBtn.style.color = 'var(--text)';
+    fileBtn.style.border = '1px solid var(--border)';
+  } else {
+    textPanel.style.display = 'none';
+    filePanel.style.display = 'block';
+    fileBtn.style.background = 'var(--accent)';
+    fileBtn.style.color = '#0d1117';
+    fileBtn.style.border = 'none';
+    textBtn.style.background = 'var(--surface2)';
+    textBtn.style.color = 'var(--text)';
+    textBtn.style.border = '1px solid var(--border)';
+  }
+}
+</script>
+{% endblock %}

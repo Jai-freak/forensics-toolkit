@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — ForensicsKit</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+
+      <div class="auth-logo">
+        <div style="font-size:3rem;">🛡️</div>
+        <h1>Create Account</h1>
+        <p>Join ForensicsKit to access all tools</p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('register') }}">
+
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username"
+                 placeholder="Choose a username" required autofocus minlength="3" />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email"
+                 placeholder="you@example.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password"
+                 placeholder="At least 6 characters" required minlength="6" />
+          <!-- Live strength bar -->
+          <div class="strength-bar-wrapper mt-1">
+            <div class="strength-bar" id="live-strength-bar" style="width:0%;"></div>
+          </div>
+          <div style="font-size:0.75rem; margin-top:0.25rem;">
+            Strength: <span id="live-strength-label" style="font-weight:600;">—</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirm_password">Confirm Password</label>
+          <input type="password" id="confirm_password" name="confirm_password"
+                 placeholder="Repeat your password" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full" style="justify-content:center;">
+          🚀 Create Account
+        </button>
+      </form>
+
+      <div class="divider">or</div>
+
+      <p style="text-align:center; font-size:0.875rem; color:var(--text-muted);">
+        Already have an account?
+        <a href="{{ url_for('login') }}">Sign in →</a>
+      </p>
+
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script>
+    // Wire live strength to registration password field
+    document.getElementById('password').addEventListener('input', function () {
+      updateLiveStrength(this.value);
+    });
+  </script>
+</body>
+</html>

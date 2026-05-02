@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Steganography Detector — ForensicsKit{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <div class="page-header">
+    <h1 class="page-title">🔍 Steganography Detector</h1>
+    <p class="page-subtitle">Detect potential hidden data in images using LSB (Least Significant Bit) analysis</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📤 Upload Image for Analysis</div>
+
+    <div class="alert alert-info" style="margin-bottom:1rem;">
+      ℹ️ <strong>How it works:</strong> Natural images have non-uniform LSB patterns. Steganography tools
+      randomize LSBs to hide data, which creates a statistically detectable signature.
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+      <div class="form-group">
+        <div class="file-upload">
+          <input type="file" name="file" id="stego-input" accept="image/*" required />
+          <label for="stego-input" class="file-upload-label">
+            <div class="file-upload-icon">🔍</div>
+            <span>Click to upload image (PNG, JPG, BMP recommended)</span>
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.5rem;">
+              PNG files work best for steganography analysis
+            </div>
+          </label>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">🔬 Analyze for Hidden Data</button>
+    </form>
+  </div>
+
+  {% if result %}
+  <div class="result-box">
+    <div class="result-title">🔬 Steganography Analysis Results
+      {% if filename %}
+        <span style="font-size:0.8rem; color:var(--text-muted); font-weight:400;">— {{ filename }}</span>
+      {% endif %}
+    </div>
+
+    {% if result.error %}
+      <div class="alert alert-danger">❌ {{ result.error }}</div>
+    {% else %}
+
+      <!-- Verdict Banner -->
+      <div style="text-align:center; padding:1.5rem; border-radius:10px; margin-bottom:1.5rem;
+           background: {% if result.suspicious %}rgba(248,81,73,0.1){% else %}rgba(63,185,80,0.1){% endif %};
+           border: 1px solid {% if result.suspicious %}var(--danger){% else %}var(--success){% endif %};">
+        <div style="font-size:1.75rem; font-weight:800; color:{% if result.suspicious %}var(--danger){% else %}var(--success){% endif %};">
+          {{ result.verdict }}
+        </div>
+        <div style="font-size:0.85rem; color:var(--text-muted); margin-top:0.5rem;">
+          Confidence: <strong>{{ result.confidence }}</strong>
+        </div>
+      </div>
+
+      <!-- Explanation -->
+      {% if result.explanation %}
+      <div class="alert {% if result.suspicious %}alert-warning{% else %}alert-info{% endif %}" style="margin-bottom:1.5rem;">
+        {{ result.explanation }}
+      </div>
+      {% endif %}
+
+      <!-- Technical Details -->
+      {% if result.details %}
+      <h3 style="font-size:0.9rem; color:var(--accent); margin-bottom:0.75rem;">🔢 Technical Analysis</h3>
+      <div class="table-wrapper">
+        <table>
+          {% for key, value in result.details.items() %}
+          <tr>
+            <td style="width:220px; color:var(--text-muted); font-weight:500;">{{ key }}</td>
+            <td><code>{{ value }}</code></td>
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+      {% endif %}
+
+      <!-- Disclaimer -->
+      <div class="alert alert-warning" style="margin-top:1.5rem;">
+        ⚠️ <strong>Disclaimer:</strong> This is a basic statistical analysis. It may produce false positives
+        on compressed or edited images, and may miss advanced steganography techniques. Results are
+        indicative only and should be verified with professional forensic tools.
+      </div>
+
+    {% endif %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

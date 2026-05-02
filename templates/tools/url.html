@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}URL Scanner — ForensicsKit{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <div class="page-header">
+    <h1 class="page-title">🌐 URL Scanner</h1>
+    <p class="page-subtitle">Analyze URLs for phishing patterns, suspicious domains, and security risks</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔗 Enter URL to Scan</div>
+    <form method="POST">
+      <div class="form-group">
+        <label for="url">URL or Domain</label>
+        <input type="text" id="url" name="url"
+               placeholder="https://example.com or paste any suspicious URL…"
+               value="{{ result.url if result else '' }}" />
+      </div>
+      <button type="submit" class="btn btn-primary">🔍 Scan URL</button>
+    </form>
+
+    <!-- Example suspicious URLs to try -->
+    <div style="margin-top:1rem; font-size:0.8rem; color:var(--text-muted);">
+      Try these examples:
+      <code onclick="document.getElementById('url').value=this.innerText" style="cursor:pointer; margin-left:0.5rem;">http://paypal-secure-login.xyz/account/verify</code>
+      <code onclick="document.getElementById('url').value=this.innerText" style="cursor:pointer; margin-left:0.5rem;">https://google.com</code>
+    </div>
+  </div>
+
+  {% if result %}
+  <div class="result-box">
+    <div class="result-title">🛡️ Scan Results</div>
+
+    <!-- Risk Banner -->
+    <div style="text-align:center; padding:1.5rem; border-radius:10px; margin-bottom:1.5rem;
+         background:{% if result.risk_level == 'LOW' %}rgba(63,185,80,0.1)
+                    {% elif result.risk_level == 'MEDIUM' %}rgba(210,153,34,0.1)
+                    {% elif result.risk_level == 'HIGH' %}rgba(248,81,73,0.1)
+                    {% else %}rgba(248,81,73,0.15){% endif %};
+         border: 1px solid {% if result.risk_level == 'LOW' %}var(--success)
+                           {% elif result.risk_level == 'MEDIUM' %}var(--warning)
+                           {% else %}var(--danger){% endif %};">
+      <div style="font-size:2rem; font-weight:900;" class="risk-{{ result.risk_level }}">
+        {% if result.risk_level == 'LOW' %}🟢{% elif result.risk_level == 'MEDIUM' %}🟡{% elif result.risk_level == 'HIGH' %}🔴{% else %}🚨{% endif %}
+        {{ result.risk_level }} RISK
+      </div>
+      <div style="font-size:0.85rem; color:var(--text-muted); margin-top:0.25rem;">
+        Risk Score: <strong>{{ result.risk_score }} points</strong>
+      </div>
+    </div>
+
+    <!-- URL Details -->
+    <h3 style="font-size:0.9rem; color:var(--accent); margin-bottom:0.75rem;">🔗 URL Details</h3>
+    <div class="table-wrapper" style="margin-bottom:1.5rem;">
+      <table>
+        {% for key, value in result.details.items() %}
+        <tr>
+          <td style="width:150px; color:var(--text-muted); font-weight:500;">{{ key }}</td>
+          <td><code>{{ value }}</code></td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+
+    <!-- Risk Flags -->
+    {% if result.flags %}
+    <h3 style="font-size:0.9rem; color:var(--danger); margin-bottom:0.75rem;">🚩 Risk Indicators ({{ result.flags | length }})</h3>
+    <div style="background:var(--surface2); border-radius:8px; padding:0.75rem 1rem; margin-bottom:1.5rem;">
+      {% for flag in result.flags %}
+      <div class="flag-item">
+        <span style="color:var(--danger);">⚠️</span>
+        <span>{{ flag }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Safe Signals -->
+    {% if result.safe_signals %}
+    <h3 style="font-size:0.9rem; color:var(--success); margin-bottom:0.75rem;">✅ Safe Signals ({{ result.safe_signals | length }})</h3>
+    <div style="background:var(--surface2); border-radius:8px; padding:0.75rem 1rem; margin-bottom:1.5rem;">
+      {% for signal in result.safe_signals %}
+      <div class="signal-item">
+        <span>✅</span>
+        <span>{{ signal }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Advice -->
+    {% if result.risk_level in ['HIGH', 'CRITICAL'] %}
+    <div class="alert alert-danger">
+      🚨 <strong>High Risk URL!</strong> Do NOT click this link. It shows multiple indicators of a phishing or malicious site. Report it to your organization's security team.
+    </div>
+    {% elif result.risk_level == 'MEDIUM' %}
+    <div class="alert alert-warning">
+      ⚠️ <strong>Proceed with caution.</strong> This URL has some suspicious characteristics. Verify the source before clicking.
+    </div>
+    {% else %}
+    <div class="alert alert-success">
+      ✅ <strong>Appears safe.</strong> No major red flags detected. Always stay vigilant online.
+    </div>
+    {% endif %}
+
+    <div style="font-size:0.75rem; color:var(--text-muted); margin-top:1rem;">
+      ⚠️ Note: This is a pattern-based scan. Always verify with professional threat intelligence tools for critical decisions.
+    </div>
+
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

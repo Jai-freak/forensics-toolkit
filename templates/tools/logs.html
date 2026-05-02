@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Log Analyzer — ForensicsKit{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <div class="page-header">
+    <h1 class="page-title">📜 Log Analyzer</h1>
+    <p class="page-subtitle">Upload server/auth logs to detect failed logins, suspicious IPs, and attack patterns</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📤 Upload Log File</div>
+    <form method="POST" enctype="multipart/form-data">
+      <div class="form-group">
+        <div class="file-upload">
+          <input type="file" name="file" id="log-input" accept=".log,.txt,.csv" required />
+          <label for="log-input" class="file-upload-label">
+            <div class="file-upload-icon">📜</div>
+            <span>Click to upload log file (.log, .txt, .csv)</span>
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.5rem;">
+              Works with Apache, Nginx, SSH, auth.log, and custom logs
+            </div>
+          </label>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">🔍 Analyze Log</button>
+    </form>
+  </div>
+
+  {% if result %}
+  <div class="result-box">
+    <div class="result-title">📊 Analysis Results
+      {% if filename %}
+        <span style="font-size:0.8rem; color:var(--text-muted); font-weight:400;">— {{ filename }}</span>
+      {% endif %}
+    </div>
+
+    <!-- Risk Level Banner -->
+    <div style="text-align:center; margin-bottom:1.5rem; padding:1rem; border-radius:8px;
+         background: {% if result.risk_level == 'LOW' %}rgba(63,185,80,0.1){% elif result.risk_level == 'MEDIUM' %}rgba(210,153,34,0.1){% else %}rgba(248,81,73,0.1){% endif %};
+         border: 1px solid {% if result.risk_level == 'LOW' %}var(--success){% elif result.risk_level == 'MEDIUM' %}var(--warning){% else %}var(--danger){% endif %};">
+      <div style="font-size:2rem; font-weight:800;" class="risk-{{ result.risk_level }}">
+        {% if result.risk_level == 'LOW' %}🟢{% elif result.risk_level == 'MEDIUM' %}🟡{% else %}🔴{% endif %}
+        {{ result.risk_level }} RISK
+      </div>
+    </div>
+
+    <!-- Summary Stats -->
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap:1rem; margin-bottom:1.5rem;">
+      <div class="stat-card">
+        <div class="stat-number">{{ result.total_lines }}</div>
+        <div class="stat-label">Total Lines</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" style="color:var(--danger);">{{ result.failed_attempts }}</div>
+        <div class="stat-label">Failed Logins</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">{{ result.unique_ips }}</div>
+        <div class="stat-label">Unique IPs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" style="color:var(--warning);">{{ result.keyword_hits | length }}</div>
+        <div class="stat-label">Attack Patterns</div>
+      </div>
+    </div>
+
+    <!-- Top IPs -->
+    {% if result.top_ips %}
+    <h3 style="font-size:0.9rem; color:var(--accent); margin-bottom:0.75rem;">🌐 Top IP Addresses</h3>
+    <div class="table-wrapper" style="margin-bottom:1.5rem;">
+      <table>
+        <thead>
+          <tr><th>IP Address</th><th>Occurrences</th><th>Risk Hint</th></tr>
+        </thead>
+        <tbody>
+          {% for ip, count in result.top_ips %}
+          <tr>
+            <td><code>{{ ip }}</code></td>
+            <td>{{ count }}</td>
+            <td>
+              {% if count > 50 %}
+                <span class="badge badge-danger">🔴 Very High</span>
+              {% elif count > 20 %}
+                <span class="badge badge-warning">🟡 Suspicious</span>
+              {% else %}
+                <span class="badge badge-muted">Normal</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    <!-- HTTP Status Codes -->
+    {% if result.status_codes %}
+    <h3 style="font-size:0.9rem; color:var(--accent); margin-bottom:0.75rem;">📊 HTTP Status Codes</h3>
+    <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.5rem;">
+      {% for code, count in result.status_codes.items() %}
+      <div style="background:var(--surface2); border:1px solid var(--border); border-radius:6px; padding:0.4rem 0.75rem; font-size:0.875rem;">
+        <strong class="{% if code.startswith('5') %}text-danger{% elif code.startswith('4') %}text-warning{% else %}text-success{% endif %}">{{ code }}</strong>
+        <span style="color:var(--text-muted); margin-left:0.3rem;">×{{ count }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Failed Login Samples -->
+    {% if result.failed_samples %}
+    <h3 style="font-size:0.9rem; color:var(--danger); margin-bottom:0.75rem;">❌ Failed Login Samples (first 10)</h3>
+    <div style="background:var(--surface2); border-radius:8px; padding:1rem; margin-bottom:1.5rem; max-height:200px; overflow-y:auto;">
+      {% for line in result.failed_samples %}
+      <div style="font-family:monospace; font-size:0.78rem; color:var(--text-muted); padding:0.2rem 0; border-bottom:1px solid var(--border);">
+        {{ line[:180] }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Keyword / Attack Pattern Hits -->
+    {% if result.keyword_hits %}
+    <h3 style="font-size:0.9rem; color:var(--warning); margin-bottom:0.75rem;">⚠️ Suspicious Keywords Detected</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Line #</th><th>Keyword</th><th>Log Entry</th></tr>
+        </thead>
+        <tbody>
+          {% for hit in result.keyword_hits %}
+          <tr>
+            <td style="color:var(--text-muted);">{{ hit.line_number }}</td>
+            <td><span class="badge badge-warning">{{ hit.keyword }}</span></td>
+            <td style="font-family:monospace; font-size:0.78rem; max-width:400px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              {{ hit.line }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    {% if not result.failed_samples and not result.keyword_hits and not result.top_ips %}
+    <div class="alert alert-success">✅ No suspicious activity detected in this log file.</div>
+    {% endif %}
+
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
